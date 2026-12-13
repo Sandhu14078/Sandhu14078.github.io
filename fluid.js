@@ -1,6 +1,6 @@
 // Stable grid fluid. Pointer impulses, semi-Lagrangian advection and
 // pressure projection supply a flow field shared by the glass and motes.
-import {DataTexture,LinearFilter,RGBAFormat} from './assets/three.js'
+import {DataTexture,LinearFilter,RGBAFormat} from './assets/three.js?v=2'
 export function fluid(){
  const N=56,L=N*N, field=()=>new Float32Array(L)
  let u=field(),v=field(),x=field(),y=field(),p=field(),q=field(),div=field()

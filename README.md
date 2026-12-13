@@ -4,8 +4,8 @@
 
 The site runs directly from the root of the main branch on GitHub Pages. Start a local server with `python -m http.server 8080` and visit http://localhost:8080.
 
-- app.js connects the sections, motion toggle and toolkit to the scene.
-- scene.js builds parametric curves and extruded icons. Particles move between samples on the outgoing and incoming surfaces.
+- app.js maps scroll progress to text, graphics and color. It measures the original letters so the ASCII animation can follow their layout without changing link text.
+- volume.js turns curves and SVG silhouettes into signed distance grids. Marching cubes reconstructs the surface during each blend. scene.js shades it and adds the surrounding particle spray.
 - fluid.js solves a 2D velocity field for pointer interactions. The glass shader uses stylized reflections.
 - The static fallback works without WebGL. Reduced motion starts with animation paused.
 

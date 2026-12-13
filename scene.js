@@ -1,40 +1,17 @@
-import * as T from './assets/three.js'
-import {fluid} from './fluid.js'
-const V=T.Vector3,TAU=2*Math.PI,{sin,cos}=Math
-function tube(fn,r){
- let data=[],faces=[],n=280,m=48
- for(let i=0;i<=n;i++){
-  let u=TAU*i/n,p=fn(u),a=fn(u+.001).sub(fn(u-.001)).normalize()
-  let b=new V(-a.y,a.x,0).normalize(),c=new V().crossVectors(a,b)
-  for(let j=0;j<m;j++){
-   let t=TAU*j/m,k=i*m+j,l=i*m+(j+1)%m
-   data.push(...p.clone().addScaledVector(b,cos(t)*r).addScaledVector(c,sin(t)*r).toArray())
-   if(i<n)faces.push(k,l,k+m,l,l+m,k+m)
-  }
- }
- let g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(data,3));g.setIndex(faces);g.computeVertexNormals()
- return fit(g)
-}
-function fit(g){
- g.center();g.computeBoundingBox()
- let d=g.boundingBox.getSize(new V()),s=3.35/Math.max(d.x,d.y)
- return g.scale(s,s,s)
-}
-async function icon(file){
- let raw=await (await fetch('assets/icons/'+file+'.svg')).text()
- let svg=new T.SVGLoader().parse(raw)
- let shapes=svg.paths.flatMap(p=>p.toShapes())
- let g=new T.ExtrudeGeometry(shapes,{depth:2,bevelThickness:.35,bevelSize:.14,bevelSegments:4,curveSegments:8})
- return fit(g.rotateX(Math.PI))
-}
+import * as T from './assets/three.js?v=2'
+import {fluid} from './fluid.js?v=2'
+import {surfaces} from './volume.js'
+const {sin,cos,PI}=Math
 const head=`
-uniform float clock,blend,zoom,soft;
+uniform float clock,blend,zoom,soft,chapter;
 uniform vec2 offset,ratio;
 uniform sampler2D flow;
 vec3 wave(vec3 p){
  float t=clock;
  p+=soft*.056*sin(p.yzx*3.5+t)*cos(p.zxy*2.8-t*.68);
+ float a=blend*(.52*p.y+.23*sin(3.*p.z+t)+.24*cos(p.x*3.+chapter*3.));
+ p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
+ p+=blend*.13*sin(p.yzx*3.+t)*sin(p.zxy*2.4-t*.9);
  return p;
 }
 vec4 project(vec3 p){
@@ -47,17 +24,17 @@ vec4 project(vec3 p){
 const vert=head+`
 varying vec3 P,S;
 void main(){
- vec3 p=wave(position);
+ vec3 source=position*2.25;vec3 p=wave(source);
  vec3 n=normalize(normal);
  vec3 u=normalize(cross(n,abs(n.y)>.9?vec3(1,0,0):vec3(0,1,0)));
  vec3 v=cross(n,u);
- S=normalMatrix*normalize(cross(wave(position+u*.01)-p,wave(position+v*.01)-p));
+ S=normalMatrix*normalize(cross(wave(source+u*.01)-p,wave(source+v*.01)-p));
  P=(modelViewMatrix*vec4(p,1.)).xyz;
  gl_Position=project(p);
 }`
 const frag=`
 varying vec3 P,S;
-uniform float blend,clock;
+uniform float blend,clock,chapter;uniform vec3 tint;
 float line(float x,float w){return exp(-abs(x)/w);}
 void main(){
  vec3 N=normalize(S)*(gl_FrontFacing?1.:-1.);
@@ -77,7 +54,9 @@ void main(){
  col+=vec3(.65,.93,1.)*line(b-.78,.016);
  col+=vec3(.28,.62,1.)*f+vec3(.76,1.,1.)*pow(f,6.);
  col*=.82+.18*cos(3.*P.z);
- gl_FragColor=vec4(col,1.-blend);
+ vec3 spectrum=mix(col,col.bgr,.34*(.5-.5*cos(chapter*1.6)));
+ spectrum+=tint*(.32*line(b+.45*sin(a*4.+clock),.12)+.18*f);
+ gl_FragColor=vec4(spectrum,1.);
 }`
 const dots=head+`
 attribute vec3 next,scatter;
@@ -85,79 +64,70 @@ uniform float progress,amount;
 varying float opacity;
 void main(){
  vec3 p=mix(position,next,progress);
- p=wave(p)+scatter*amount;
- float a=amount*2.+.15*sin(clock+p.y);
+ p=wave(p)+scatter*amount*.74;
+ float a=amount*(1.1+scatter.z*.8+.5*sin(clock+p.y));
  p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xy;
  gl_Position=project(p);
- gl_PointSize=(1.5+abs(scatter.x)*2.)*zoom;
+ gl_PointSize=(1.9+abs(scatter.x)*2.35)*zoom;
  opacity=.35+scatter.z*.25;
 }`
 export async function create(tools){
- let canvas=document.querySelector('canvas')
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
+ const renderer=new T.WebGLRenderer({canvas:document.querySelector('#stage canvas'),antialias:true,alpha:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,50),water=fluid()
  camera.position.z=6
- const forms=[
- tube(t=>new V(sin(t)+2*sin(2*t),cos(t)-2*cos(2*t),-1.08*sin(3*t)),.74),
- tube(t=>new V((2+.45*cos(5*t))*cos(t),(2+.45*cos(5*t))*sin(t),.9*sin(5*t)),.43),
- tube(t=>new V(1.8*sin(t)*(1+.48*cos(t)),2*cos(t),.45*sin(2*t)),.51),
- tube(t=>new V(2.3*cos(t),1.38*sin(2*t),.79*sin(t)),.48),
- null,tube(t=>new V(2*cos(t),2*sin(t),1.25*sin(3*t)),.56),
- ...await Promise.all(tools.map(t=>icon(t[0])))]
- let uni={clock:0,soft:1,zoom:1,blend:0,progress:0,amount:0,flow:water.tex,ratio:new T.Vector2(),offset:new T.Vector2()}
+ let uni={clock:0,chapter:0,tint:new T.Vector3(),soft:1,zoom:1,blend:0,progress:0,amount:0,flow:water.tex,ratio:new T.Vector2(),offset:new T.Vector2()}
  const uniforms=Object.fromEntries(Object.entries(uni).map(([k,value])=>[k,{value}]))
- let glass=new T.Mesh(forms[0],new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,side:T.DoubleSide}))
- let count=innerWidth<760?4600:10500
- let cloud=new T.BufferGeometry(),scatter=[]
- for(let i=0;i<count;i++)scatter.push((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*2)
- cloud.setAttribute('scatter',new T.Float32BufferAttribute(scatter,3))
- let particles=new T.Points(cloud,new T.ShaderMaterial({uniforms,vertexShader:dots,fragmentShader:`
- varying float opacity;uniform float blend;
- void main(){float l=length(gl_PointCoord-.5);gl_FragColor=vec4(.51,.81,1.,opacity*blend*(1.-smoothstep(.12,.5,l)));}`,
- transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
- scene.add(glass,particles);particles.frustumCulled=glass.frustumCulled=false
- const samples=new Map()
- function sample(g){
-  if(!samples.has(g)){
-   let sampler=new T.MeshSurfaceSampler(new T.Mesh(g)).build(),data=[],v=new V()
-   for(let i=0;i<count;i++){sampler.sample(v);data.push(v.x,v.y,v.z)}
-   samples.set(g,new T.Float32BufferAttribute(data,3))
-  }
-  return samples.get(g)
+ const {mesh:glass,morph,freeze}=await surfaces(tools,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,side:0}))
+ const count=innerWidth<=760?2100:4400,cloud=new T.BufferGeometry()
+ const data=()=>new T.Float32BufferAttribute(new Float32Array(count*3),3)
+ for(let name of ['position','next','scatter'])cloud.setAttribute(name,data())
+ // Stable seeds give each point an orbit across the whole transition.
+ const pos=cloud.attributes.position
+ for(let k=0;k<count;k++){
+  const a=2*PI*Math.random(),r=.85+.51*Math.random()
+  pos.setXYZ(k,r*cos(a),r*sin(a),.48*sin(3*a))
  }
+ cloud.setAttribute('next',pos)
+ const scatter=cloud.attributes.scatter.array
+ for(let i=0;i<scatter.length;i++)scatter[i]=(Math.random()-.5)*3
+ const particles=new T.Points(cloud,new T.ShaderMaterial({uniforms,vertexShader:dots,fragmentShader:`
+ varying float opacity;uniform float blend;uniform vec3 tint;
+ void main(){float l=length(gl_PointCoord-.5);gl_FragColor=vec4(tint+.25,opacity*blend*(1.-smoothstep(.12,.5,l)));}`,
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ scene.add(glass,particles);particles.frustumCulled=false
  function layout(){
   const w=innerWidth,h=innerHeight,mobile=w<=760
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.55));renderer.setSize(w,h,false)
   let size=mobile?Math.min(w*.78,h*.39):Math.min(w*.47,h*.84)
-  uniforms.ratio.value.set(size/w,size/h)
-  uniforms.offset.value.set(mobile?0:Math.min(.48,820/w),mobile?.45:0)
+  uni.ratio.set(size/w,size/h)
  }
  layout();addEventListener('resize',layout)
- let phase=0,tool=0,pause=false,prev=0,t=0,change=-10,old=0,raf
- function draw(now){
-  raf=0
-  if(!pause){
-   t+=Math.min(.045,(now-prev)/1000);water.step()
-  }
-  if(pause&&prev===0)water.step();prev=now
-  let f=pause?Math.round(phase):phase,i=Math.floor(f),j=Math.min(5,i+1)
-  let a=i===4?6+tool:i,b=j===4?6+tool:j
-  let p=Math.min(1,Math.max(0,(f-i-.16)/.68))
-  if(!pause&&now-change<850&&Math.abs(f-4)<.14){a=6+old;b=6+tool;p=(now-change)/850}
-  p=p*p*(3-2*p)
-  let strength=sin(Math.PI*p),g=p<.5?a:b
-  uniforms.progress.value=p;uniforms.clock.value=t;uniforms.soft.value=g>=6?.12:1
-  uniforms.blend.value=Math.min(1,strength*1.85)
-  uniforms.amount.value=strength;uniforms.zoom.value=1-.2*strength
-  glass.geometry=forms[g];glass.visible=strength<.54;particles.visible=strength>.001
-  if(particles.visible){cloud.setAttribute('position',sample(forms[a]));cloud.setAttribute('next',sample(forms[b]))}
-  glass.rotation.set(.16*sin(t*.67),.36*sin(t*.54)+strength*.7,g===0?.28+t*.10:.1*sin(t*.71))
+ let tool=0,change=-5000,old=6,t=0,saved=0
+ function draw(f,id,paused,now,dt,tint){
+  if(!paused)t+=dt
+  if(!paused||!saved)water.step()
+  saved=1
+  if(tool!==id){old=now-change<980?freeze():tool+6;change=paused?-5000:now;tool=id}
+  const i=Math.floor(f),j=Math.min(5,i+1)
+  let a=i===4?6+tool:i,b=j===4?6+tool:j,p=f-i
+  if(now-change<980&&Math.abs(f-4)<.04&&!paused){
+   a=old;b=6+tool;p=(now-change)/980
+  }else change=-5000
+  if(change>=0)p=p*p*(3-2*p)
+  const pulse=sin(PI*p)
+  uniforms.progress.value=p;uniforms.clock.value=t;uniforms.chapter.value=f
+  uni.tint.set(...tint)
+  const softness=m=>m<0||m>=6?.16:1
+  uniforms.soft.value=(1-p)*softness(a)+p*softness(b)
+  uniforms.blend.value=uniforms.amount.value=pulse
+  uniforms.zoom.value=1-.08*pulse
+  const phone=innerWidth<=760
+  uni.offset.set(phone?.08*pulse*sin(f*4):Math.min(.48,820/innerWidth)-.22*pulse,phone?.45-.22*pulse:.16*pulse*cos(f*4))
+  morph(a,b,p)
+  particles.visible=pulse>.005
+  glass.rotation.set(.17*sin(t*.67)+pulse*.32*sin(3*f),.35*sin(t*.54)+pulse*.79,.13*sin(t*.71)+.28*Math.max(0,1-f)+pulse*.42*cos(f*3))
   particles.rotation.copy(glass.rotation)
   renderer.render(scene,camera)
-  if(!pause)raf=requestAnimationFrame(draw)
  }
- return {update(f,id,stop){
-  if(id!==tool){old=tool;change=performance.now();tool=id}
-  phase=f;pause=stop;if(!raf)raf=requestAnimationFrame(draw)
- }}
+ return {draw}
 }
