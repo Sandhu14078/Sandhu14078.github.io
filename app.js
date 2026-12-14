@@ -1,5 +1,4 @@
 const $=s=>document.querySelector(s)
-const labels=['Liquid knot','Orbit','Waypoint','Infinity','Toolkit','Wave']
 const tools=[
  ['cplusplus','C++','I use C++ for data structures and simulations in Grove and Dispatch Route.'],
  ['python','Python','I used Python to compare search strategies in Hollowlight.'],
@@ -7,189 +6,145 @@ const tools=[
  ['git','Git','I use Git to version my projects and publish this site.'],
  ['cmake','CMake','CMake builds the Grove desktop app and bundles its assets.'],
  ['cisco','Cisco','I model retail networks in Cisco Packet Tracer.']]
-let active=0,scene,index=0,phase=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const sections=[...document.querySelectorAll('section')]
+const nav=[...document.querySelectorAll('nav a')]
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const stage=$('#stage')
+const state={phase:0,size:0,tool:0,hidden:document.hidden,reduced:reduced.matches,mobile:false}
+const icons=tools.map(t=>'assets/icons/'+t[0]+'.svg')
+let send=()=>{},anchors=[],selected=-1,scrollFrame=0
 const clock=()=> $('time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'})+' PKT'
 clock();setInterval(clock,15000)
 
-const sections=[...document.querySelectorAll('section')]
-const panels=sections.map(s=>s.firstElementChild)
-const canvas=document.createElement('canvas')
-canvas.id='stream';canvas.setAttribute('aria-hidden','true')
-document.body.append(canvas)
-const ctx=canvas.getContext('2d',{willReadFrequently:true})
-const bounds=[],rows=[]
-function revealed(k,dist){
- const [,,top,height]=bounds[k],y=top+height*(1-sweep(dist))
- const lines=rows[k]
- const next=lines.findIndex(n=>n>y)
- if(next<0)return 1
- if(next===0)return 0
- return clamp(((lines[next]+lines[next-1])*.5-top)/height)
-}
-const sweep=d=>ease((d-.012)/.208)
-const palette=[[.39,.81,1],[.72,.53,1],[.19,1,.79],[.47,.8,1],[1,.52,.77],[.64,.61,1]]
-const glyphs='!@#$%&*+-/<>?{}[]^~=;:|'
-const clamp=v=>Math.max(0,Math.min(1,v))
-const ease=v=>clamp(v)**2*(3-2*clamp(v))
-const {sin,cos,PI}=Math
-let positions=[],letters=[],target=0,raf=0,last=0,w,h,clicked=-5000,start=true
 function choose(i){
- if(i!==active)clicked=performance.now()
- active=i
+ state.tool=i
  document.querySelectorAll('#icons button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  $('#detail').textContent=tools[i][2]
- if(positions.length)measure()
+ send(state)
 }
-tools.forEach(([file,title],i)=>{
- const b=document.createElement('button')
- b.innerHTML='<img alt="" src="assets/icons/'+file+'.svg">'+title
- b.onclick=()=>choose(i);$('#icons').append(b)
+tools.forEach(([,title],i)=>{
+ const b=document.createElement('button'),icon=new Image()
+ icon.alt='';icon.src=icons[i]
+ b.append(icon,title)
+ b.onclick=()=>choose(i)
+ $('#icons').append(b)
 })
 choose(0)
-// Keep real text, links and hit targets intact. Capture glyph coordinates on
-// layout changes only. The transition canvas then draws from these positions.
-function measure(){
- w=innerWidth;h=innerHeight
- const d=Math.min(devicePixelRatio,1.5)
- canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0)
- ctx.textAlign='center';ctx.textBaseline='middle'
- panels.forEach(el=>el.style.transform='')
- positions=sections.map(el=>el.offsetTop)
- letters=panels.map((el,k)=>{
-  const box=el.getBoundingClientRect()
-  bounds[k]=[box.left,box.width,box.top+scrollY-positions[k],box.height]
-  const result=[],r=new Range(),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
-  const add=(box,size,icon=false,detail=false)=>{
-   const seed=Math.random()
-   result.push({x:box.left+box.width/2,y:box.top+scrollY-positions[k]+box.height/2,size,seed,icon,detail})
-  }
-  while(walk.nextNode()){
-   const node=walk.currentNode,element=node.parentElement
-   const size=parseFloat(getComputedStyle(element).fontSize)
-   for(let i=0;i<node.length;i++){
-    if(!node.data[i].trim())continue
-    r.setStart(node,i);r.setEnd(node,i+1)
-    add(r.getBoundingClientRect(),size,false,element.id==='detail')
+
+// Keep the original letter in the layout. Only its paint changes, briefly,
+// as each title enters. No fullscreen character layer or moving text nodes.
+const chars='@#%&*+<>?/{}[]^~='
+const headings=sections.map(section=>{
+ const h=section.querySelector('h1,h2')
+ h.setAttribute('aria-label',h.innerText.replace(/\s+/g,' '))
+ function wrap(node){
+  for(let child of [...node.childNodes]){
+   if(child.nodeType===1){wrap(child);continue}
+   const fragment=document.createDocumentFragment()
+   for(let c of child.textContent){
+    if(!c.trim()){fragment.append(c);continue}
+    const span=document.createElement('span')
+    span.className='glyph';span.textContent=c;span.setAttribute('aria-hidden','true')
+    fragment.append(span)
    }
+   child.replaceWith(fragment)
   }
-  el.querySelectorAll('img').forEach(img=>add(img.getBoundingClientRect(),25,true))
-  rows[k]=[...new Set(result.map(q=>q.y))].sort((a,b)=>a-b).filter((n,i,list)=>!i||n-list[i-1]>6)
-  return result
- })
- update()
- if(start){phase=target;start=false}
-}
-function update(){
- let y=Math.max(0,scrollY),k=positions.findIndex(x=>x>y)
- if(k===-1)target=5
- else if(!k)target=0
- else{
-  const top=positions[k-1]+Math.max(0,sections[k-1].offsetHeight-h)
-  target=k-1+clamp((y-top)/(positions[k]-top))
  }
- if(!raf)raf=requestAnimationFrame(frame)
+ wrap(h)
+ return [...h.querySelectorAll('.glyph')]
+})
+let timer,animated=[],lastDecoded=0
+function clearText(){
+ clearTimeout(timer)
+ for(let span of animated)span.removeAttribute('data-mark')
+ animated=[]
 }
-function symbols(k,direction,local,now,color,iconOnly=false){
- const list=letters[k],[left,width,top,height]=bounds[k],edge=1-revealed(k,local)
- if(local<=.006||local>=.86)return
- const mobile=w<=760,midX=w*(mobile?.5:.65),midY=h*(mobile?.34:.50)
- const pulse=1-ease((local-.46)/.39)
- for(const q of list){
-  if(iconOnly&&!q.icon&&!q.detail)continue
-  const s=q.seed,large=q.size>34
-  if(!iconOnly&&q.y-top < height*(1-edge))continue
-  const f=ease((local-.2-s*.13)/.54),arc=sin(f*PI)
-  const spin=s*26+direction*f*3+now*.00085
-  const radius=Math.min(w,h)*(.085+.2*s)
-  const x=q.x*(1-f)+(midX+cos(spin)*radius)*f+arc*sin(s*18)*w*.075
-  const y=q.y*(1-f)+(midY+sin(spin)*radius)*f+arc*direction*h*(.08+s*.18)
-  const size=Math.round(q.size*(large?.85:.94)*(1-f)+(9+7*s)*f)
-  ctx.font=(large?'bold ':'')+(size<=20?2*Math.round(size/2):size)+'px Consolas,monospace'
-  ctx.globalAlpha=clamp(pulse*(.66+.42*s)*(iconOnly?Math.min(1,local*8):1))
-  ctx.fillStyle=s>.73?'#edfbff':color
-  const n=Math.floor(now/87+s*91+local*18)
-  ctx.fillText(glyphs[n%glyphs.length],x,y)
+function decode(i,reverse){
+ clearText()
+ if(reduced.matches)return
+ animated=headings[i].slice()
+ if(reverse)animated.reverse()
+ const start=performance.now()
+ function step(){
+  const age=performance.now()-start
+  animated.forEach((span,k)=>{
+   const t=age-180*k/animated.length
+   if(t<0||t>155)span.removeAttribute('data-mark')
+   else span.dataset.mark=chars[Math.floor(Math.random()*chars.length)]
+  })
+  if(age<350)timer=setTimeout(step,48)
+  else clearText()
  }
- ctx.globalAlpha=1
+ step()
 }
-// Continuous lines of flow pass behind the text and cross the sculpture.
-function current(f,t,pulse,color){
- const mobile=w<=760
- ctx.strokeStyle=color
- for(let i=0;i<21;i++){
-  const r=i/20
-  ctx.beginPath()
-  for(let j=0;j<=84;j++){
-   const u=j/84
-   const bend=(sin(6*u+f*4+t*.31+r*.95)+.43*cos(11*u-t*.4+r*1.4))*pulse
-   let x=w*u,y=h*((mobile?.36:.78)-pulse*.25+(r-.5)*.15+.042*sin(u*7+r*1.8+t*.28)+.15*bend)
-   if(mobile)y+=h*.12*pulse
-   if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y)
-  }
-  ctx.globalAlpha=(.025+.128*pulse)*(.7+.3*sin(r*PI))
-  ctx.stroke()
+function scroll(){
+ scrollFrame=0
+ let y=Math.max(0,scrollY),k=anchors.findIndex(n=>n>y)
+ state.phase=k<0?5:k===0?0:k-1+(y-anchors[k-1])/(anchors[k]-anchors[k-1])
+ const index=Math.round(state.phase)
+ const next=state.mobile?Math.floor(state.phase+.28):index
+ if(lastDecoded!==next){
+  decode(next,next<lastDecoded)
+  lastDecoded=next
  }
- ctx.globalAlpha=1
-}
-function frame(now){
- raf=0
- const dt=Math.min(.165,(now-last)/1000);last=now
- const off=paused||!scene
- if(off)phase=target
- else phase+=Math.sign(target-phase)*Math.min(Math.abs(target-phase)*(1-Math.exp(-dt*13)),dt*1.22)
- if(Math.abs(target-phase)<.0008)phase=target
- index=Math.round(phase)
- const a=Math.floor(phase),b=Math.min(5,a+1)
- const frac=phase-a,progress=ease((frac-.055)/.89)
- const f=off?index:a+progress
- const tint=palette[a].map((v,j)=>v+(palette[b][j]-v)*progress)
- const color='rgb('+tint.map(v=>Math.round(v*255)).join(',')+')'
- const burst=off||now-clicked>980||index!==4?0:sin(PI*(now-clicked)/980)
- const pulse=off?0:Math.max(burst,sin(progress*PI))
- const style=document.documentElement.style
- style.setProperty('--a',color)
- style.setProperty('--turn',(f*59)+'deg')
- style.setProperty('--energy',pulse)
- ctx.clearRect(0,0,w,h)
- if(!off)current(f,now*.001,pulse,color)
- for(let k=0;k<panels.length;k++){
-  const el=panels[k],dir=k>f?1:-1,dist=Math.abs(f-k)
-  const dy=scrollY-positions[k]
-  const overflow=Math.max(0,sections[k].offsetHeight-h)
-  const pin=dy-Math.max(0,Math.min(overflow,dy))
-  const appear=off?1:revealed(k,dist)
-  el.style.opacity=appear===0?0:1
-  el.style.clipPath=appear>0&&appear<1?'inset(0 0 '+(100-appear*100)+'% 0)':''
-  el.style.pointerEvents=off||appear>.32?'auto':'none'
-  el.style.transform=off||!appear?'':'translate3d(0,'+pin+'px,0)'
-  if(!off&&dist<.86)symbols(k,dir,dist,now,color)
+ if(index!==selected){
+
+  selected=index
+  nav.forEach((link,j)=>link.classList.toggle('active',j===0?index>=1&&index<=3:index===j+3))
  }
- if(burst>0)symbols(4,-1,burst*.39,now,color,true)
- $('#icons').style.setProperty('--swap',burst)
- const fig='0'+(index+1)+' / 06  ·  '+(index===4?tools[active][1]:labels[index])
- if($('#figure').textContent!==fig)$('#figure').textContent=fig
- $('#meter div').style.width=((phase+1)/6*100)+'%'
- document.querySelectorAll('nav a').forEach((el,k)=>el.classList.toggle('active',k===0?index>0&&index<4:index===k+3))
- if(scene)scene.draw(f,active,paused,now,dt,tint)
- else{
-  $('#stage').classList.toggle('staticIcon',index===4)
-  $('#stage').style.backgroundImage='url("'+(index===4?'assets/icons/'+tools[active][0]+'.svg':'assets/still.png')+'")'
- }
- if(!off&&!raf)raf=requestAnimationFrame(frame)
+ send(state)
 }
-function motion(){
- $('#motion').textContent=paused?'▷  Play motion':'Ⅱ  Pause motion'
- document.documentElement.style.scrollBehavior=paused?'auto':'smooth'
- document.documentElement.classList.toggle('flow',!paused&&!!scene)
- measure()
+function measure(){
+ const w=stage.offsetWidth
+ state.mobile=matchMedia('(max-width:760px) and (orientation:portrait), (max-width:580px)').matches
+ state.size=Math.round(Math.min(w*devicePixelRatio,state.mobile?700:1000))
+ anchors=sections.map(s=>s.offsetTop)
+ scroll()
 }
-matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{paused=e.matches;motion()})
-$('#motion').onclick=()=>{paused=!paused;motion()}
-addEventListener('scroll',update,{passive:true});addEventListener('resize',measure)
-document.fonts.ready.then(measure)
+addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(scroll)},{passive:true})
+new ResizeObserver(measure).observe(document.querySelector('main'))
+new ResizeObserver(measure).observe(stage)
+document.addEventListener('visibilitychange',()=>{state.hidden=document.hidden;send(state)})
+reduced.addEventListener('change',()=>{state.reduced=reduced.matches;clearText();send(state)})
 measure()
-try{
- scene=await (await import('./scene.js?v=2')).create(tools)
- $('#stage').style.backgroundImage='none';$('#stage').classList.remove('staticIcon')
- $('#motion').hidden=false;motion()
-}catch(e){console.warn('Static mode',e);$('#stage canvas').hidden=true;update()}
+let pointFrame=0,xy
+addEventListener('pointermove',e=>{
+ if(pointFrame||state.reduced)return
+ pointFrame=requestAnimationFrame(()=>{
+  pointFrame=0
+  const rect=stage.getBoundingClientRect()
+  xy=[(e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height]
+  if(xy.every(n=>n>=0&&n<=1))send({xy})
+ })
+},{passive:true})
+function ready(){stage.classList.add('ready')}
+async function setup(){
+ const paths=await Promise.all(icons.map(async src=>{
+  const svg=new DOMParser().parseFromString(await (await fetch(src)).text(),'image/svg+xml')
+  return Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d'))
+ }))
+ let canvas=stage.querySelector('canvas')
+ if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
+  let worker
+  try{
+   worker=new Worker(new URL('./engine.js?v=3',import.meta.url),{type:'module'})
+   const offscreen=canvas.transferControlToOffscreen()
+   await new Promise((resolve,reject)=>{
+    worker.onerror=e=>reject(e.message)
+    worker.onmessage=resolve
+    worker.postMessage({canvas:offscreen,paths,state},[offscreen])
+   })
+   send=data=>worker.postMessage(data)
+   send(state);ready();return
+  }catch(error){
+   worker?.terminate()
+   console.warn('Worker unavailable, rendering on page',error)
+   const fresh=document.createElement('canvas')
+   canvas.replaceWith(fresh);canvas=fresh
+  }
+ }
+ const {start}=await import('./engine.js?v=3')
+ send=start(canvas,paths,{...state},ready)
+}
+setup().catch(e=>console.warn('Using static artwork',e))

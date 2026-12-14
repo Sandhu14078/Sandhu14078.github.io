@@ -6,17 +6,20 @@ export function fluid(){
  let u=field(),v=field(),x=field(),y=field(),p=field(),q=field(),div=field()
  const bytes=new Uint8Array(4*L),tex=new DataTexture(bytes,N,N,RGBAFormat)
  tex.magFilter=tex.minFilter=LinearFilter
- let last
- addEventListener('pointermove',e=>{
-   let a=N*e.clientX/innerWidth,b=N*(1-e.clientY/innerHeight)
+ let last,remaining=1
+ function move(x,y){
+   let a=N*x,b=N*(1-y)
+   remaining=64
    if(last) for(let i=0;i<L;i++){
      let w=.7*Math.exp(-((i%N-a)**2+(Math.floor(i/N)-b)**2)/19)
      u[i]+=w*Math.max(-2,Math.min(2,a-last[0]))
      v[i]+=w*Math.max(-2,Math.min(2,b-last[1]))
    }
    last=[a,b]
- },{passive:true})
+ }
  function step(){
+  if(remaining<=0)return
+  remaining--
   for(let i=N;i<L-N;i++){
     let a=Math.max(.01,Math.min(N-1.01,i%N-u[i])),b=Math.max(.01,Math.min(N-1.01,Math.floor(i/N)-v[i]))
     let k=Math.floor(a)+N*Math.floor(b),s=a%1,t=b%1
@@ -36,5 +39,5 @@ export function fluid(){
   }
   tex.needsUpdate=true
  }
- return {tex,step}
+ return {tex,step,move}
 }

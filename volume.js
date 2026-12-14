@@ -2,7 +2,7 @@
 // The polygonizer only runs when a transition changes the field.
 import {MarchingCubes} from './assets/three.js?v=2'
 const {sin,cos,sqrt,min,max,abs}=Math
-const N=innerWidth<760?74:90, L=N*N, unit=4.5/N, half=N/2
+let N,L,unit,half
 const volume=()=>new Float32Array(N*L).fill(-.85)
 
 function tube(point,radius){
@@ -32,15 +32,13 @@ function tube(point,radius){
  for(let i=0;i<field.length;i++)field[i]=(r-sqrt(field[i]))*unit
  return field
 }
-async function logo(file){
- const raw=await (await fetch('assets/icons/'+file+'.svg')).text()
- const canvas=document.createElement('canvas'),k=4
+function logo(paths){
+ const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(1,1):document.createElement('canvas'),k=4
  canvas.width=canvas.height=N*k
  const ctx=canvas.getContext('2d',{willReadFrequently:true})
  ctx.translate((half+.5)*k,(half+.5)*k)
  ctx.scale(k*3.35/(24*unit),-k*3.35/(24*unit));ctx.translate(-12,-12)
- const svg=new DOMParser().parseFromString(raw,'image/svg+xml')
- for(const path of svg.querySelectorAll('path'))ctx.fill(new Path2D(path.getAttribute('d')))
+ for(const path of paths)ctx.fill(new Path2D(path))
  const pixels=ctx.getImageData(0,0,N*k,N*k).data
  const d=new Float32Array(L),field=volume()
  // Subpixel coverage and two chamfer passes provide a rounded, extruded edge.
@@ -74,7 +72,8 @@ async function logo(file){
  }
  return field
 }
-export async function surfaces(tools,material){
+export function surfaces(paths,material,compact){
+ N=compact?74:90;L=N*N;unit=4.5/N;half=N/2
  const mesh=new MarchingCubes(N,material,false,false,59000)
  mesh.frustumCulled=false;mesh.isolation=0
  const items=[
@@ -83,7 +82,7 @@ export async function surfaces(tools,material){
  tube(t=>[1.8*sin(t)*(1+.48*cos(t)),2*cos(t),.45*sin(2*t)],.51),
  tube(t=>[2.3*cos(t),1.38*sin(2*t),.79*sin(t)],.48),
  null,tube(t=>[2*cos(t),2*sin(t),1.25*sin(3*t)],.56),
- ...await Promise.all(tools.map(t=>logo(t[0])))]
+ ...paths.map(logo)]
  let last='',snapshot
  function freeze(){snapshot=mesh.field.slice();return -1}
  function morph(a,b,p){
@@ -103,6 +102,11 @@ export async function surfaces(tools,material){
   }
   mesh.normal_cache.fill(0)
   mesh.update()
+  for(const name of ['position','normal']){
+   const attr=mesh.geometry.attributes[name]
+   attr.clearUpdateRanges()
+   attr.addUpdateRange(0,mesh.count*3)
+  }
  }
  return {mesh,morph,freeze}
 }
