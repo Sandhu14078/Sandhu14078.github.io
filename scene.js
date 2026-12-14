@@ -1,6 +1,6 @@
 import * as T from './assets/three.js?v=2'
-import {fluid} from './fluid.js?v=3'
-import {surfaces} from './volume.js?v=3'
+import {fluid} from './fluid.js?v=4'
+import {surfaces} from './volume.js?v=4'
 const {sin,cos,PI}=Math
 const head=`
 uniform float clock,blend,zoom,soft,chapter;
@@ -74,7 +74,9 @@ void main(){
  gl_PointSize=(1.9+abs(scatter.x)*2.35)*zoom;
  opacity=.35+scatter.z*.25;
 }`
-export function create(canvas,paths,compact){
+export function create(canvas,paths,compact,forms){
+ const toolIndex=forms.indexOf('tools'),end=forms.length-1
+ const shape=(index,tool)=>index===toolIndex?'tool'+tool:forms[index]
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,50),water=fluid()
  camera.position.z=6
@@ -104,22 +106,22 @@ export function create(canvas,paths,compact){
   preferred=Math.round(size)
   renderer.setSize(Math.round(preferred*scale),Math.round(preferred*scale),false)
  }
- let tool=0,change=-5000,old=6,t=0,saved=0
+ let tool=0,change=-5000,old="tool0",t=0,saved=0
  function draw(f,id,paused,now,dt,tint){
   if(!paused)t+=dt
   if(!paused||!saved)water.step()
   saved=1
-  if(tool!==id){old=now-change<980?freeze():tool+6;change=paused?-5000:now;tool=id}
-  const i=Math.floor(f),j=Math.min(5,i+1)
-  let a=i===4?6+tool:i,b=j===4?6+tool:j,p=f-i
-  if(now-change<980&&Math.abs(f-4)<.04&&!paused){
-   a=old;b=6+tool;p=(now-change)/980
+  if(tool!==id){old=now-change<980?freeze():shape(toolIndex,tool);change=paused?-5000:now;tool=id}
+  const i=Math.floor(f),j=Math.min(end,i+1)
+  let a=shape(i,tool),b=shape(j,tool),p=f-i
+  if(now-change<980&&Math.abs(f-toolIndex)<.04&&!paused){
+   a=old;b=shape(toolIndex,tool);p=(now-change)/980
   }else change=-5000
   if(change>=0)p=p*p*(3-2*p)
   const pulse=sin(PI*p)
   uniforms.progress.value=p;uniforms.clock.value=t;uniforms.chapter.value=f
   uni.tint.set(...tint)
-  const softness=m=>m<0||m>=6?.16:1
+  const softness=m=>m==='knot'||m==='wave'?1:.19
   uniforms.soft.value=(1-p)*softness(a)+p*softness(b)
   uniforms.blend.value=uniforms.amount.value=pulse
   uniforms.zoom.value=1-.08*pulse

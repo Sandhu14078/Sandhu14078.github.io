@@ -8,10 +8,12 @@ const tools=[
  ['cisco','Cisco','I model retail networks in Cisco Packet Tracer.']]
 
 const sections=[...document.querySelectorAll('section')]
+const forms=sections.map(section=>section.dataset.form)
+const toolsIndex=forms.indexOf('tools')
 const nav=[...document.querySelectorAll('nav a')]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const stage=$('#stage')
-const state={phase:0,size:0,tool:0,hidden:document.hidden,reduced:reduced.matches,mobile:false}
+const state={forms,phase:0,size:0,tool:0,hidden:document.hidden,reduced:reduced.matches,mobile:false}
 const icons=tools.map(t=>'assets/icons/'+t[0]+'.svg')
 let send=()=>{},anchors=[],selected=-1,scrollFrame=0
 const clock=()=> $('time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'})+' PKT'
@@ -81,7 +83,7 @@ function decode(i,reverse){
 function scroll(){
  scrollFrame=0
  let y=Math.max(0,scrollY),k=anchors.findIndex(n=>n>y)
- state.phase=k<0?5:k===0?0:k-1+(y-anchors[k-1])/(anchors[k]-anchors[k-1])
+ state.phase=k<0?sections.length-1:k===0?0:k-1+(y-anchors[k-1])/(anchors[k]-anchors[k-1])
  const index=Math.round(state.phase)
  const next=state.mobile?Math.floor(state.phase+.28):index
  if(lastDecoded!==next){
@@ -91,7 +93,7 @@ function scroll(){
  if(index!==selected){
 
   selected=index
-  nav.forEach((link,j)=>link.classList.toggle('active',j===0?index>=1&&index<=3:index===j+3))
+  nav.forEach((link,j)=>link.classList.toggle('active',j===0?index>=1&&index<toolsIndex:index===toolsIndex+j-1))
  }
  send(state)
 }
@@ -128,7 +130,7 @@ async function setup(){
  if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
   let worker
   try{
-   worker=new Worker(new URL('./engine.js?v=3',import.meta.url),{type:'module'})
+   worker=new Worker(new URL('./engine.js?v=4',import.meta.url),{type:'module'})
    const offscreen=canvas.transferControlToOffscreen()
    await new Promise((resolve,reject)=>{
     worker.onerror=e=>reject(e.message)
@@ -144,7 +146,22 @@ async function setup(){
    canvas.replaceWith(fresh);canvas=fresh
   }
  }
- const {start}=await import('./engine.js?v=3')
+ const {start}=await import('./engine.js?v=4')
  send=start(canvas,paths,{...state},ready)
 }
-setup().catch(e=>console.warn('Using static artwork',e))
+setup().catch(error=>{
+ console.warn('Using static artwork',error)
+ const still=stage.querySelector('.still')
+ let previous
+ send=data=>{
+  if(data.xy)return
+  const name=forms[Math.round(data.phase)]
+  const src=name==='knot'?'assets/still.png':name==='tools'?icons[data.tool]:'assets/forms/'+name+'.webp'
+  if(src===previous)return
+  previous=src
+  still.style.backgroundImage='url("'+src+'")'
+  still.style.backgroundSize=name==='tools'?'52%':'cover'
+  still.style.filter=name==='tools'?'invert(1)':'none'
+ }
+ send(state)
+})

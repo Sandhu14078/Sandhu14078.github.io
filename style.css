@@ -105,3 +105,11 @@ p a{color:var(--ink);text-decoration:underline;text-decoration-color:#728295;tex
  #icons button{min-height:44px}
  .top{display:inline-block;padding:12px 0}
 }
+
+
+/* Long titles wrap between words, never inside the animated letters. */
+#board h2,#browser h2,#music h2,#snake h2,#branch h2,#glacier h2{font-size:clamp(38px,6.2vw,106px)}
+#board h2 br{display:block}
+@media(max-width:760px) and (orientation:portrait), (max-width:580px){
+ #board h2,#browser h2,#music h2,#snake h2,#branch h2,#glacier h2{font-size:clamp(36px,11vw,68px)}
+}
