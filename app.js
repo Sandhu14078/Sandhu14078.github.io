@@ -1,7 +1,8 @@
+import {projectMenu,experiment,sculptureControls} from './explore.js?v=7'
 const $=s=>document.querySelector(s)
 const tools=[
  ['cplusplus','C++','In Grove, we wrote the search structures ourselves in C++. The heap behind the results is the same one you see on screen.'],
- ['python','Python','I used Python for two very different projects here, a maze game and a flood risk model.'],
+ ['python','Python','I used Python to compare six models in DriveLens and to implement four search algorithms in Hollowlight.'],
  ['sfml','SFML','SFML draws the roads in Dispatch Route and the falling blocks in Tetris.'],
  ['git','Git','When I changed the way the glass moves on this site, Git let me compare it with the old version.'],
  ['cmake','CMake','I set up CMake so building Grove also copies the fonts and study cards where the app expects them.'],
@@ -14,12 +15,24 @@ const nav=[...document.querySelectorAll('nav a')]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const stage=$('#stage')
 const state={forms,phase:0,size:0,tool:0,hidden:document.hidden,reduced:reduced.matches,mobile:false}
+projectMenu(sections.slice(1,toolsIndex))
+experiment()
 const icons=tools.map(t=>'assets/icons/'+t[0]+'.svg')
 let send=()=>{},anchors=[],selected=-1,scrollFrame=0
 const clock=()=> $('time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'})+' PKT'
 clock();setInterval(clock,15000)
 
+function setMotion(off){
+ state.reduced=off
+ controls.motion(off)
+ clearText()
+ send(state)
+}
+const controls=sculptureControls(angle=>{state.turn=angle;send(state)},setMotion)
+controls.motion(state.reduced)
+
 function choose(i){
+ controls.reset()
  state.tool=i
  document.querySelectorAll('#icons button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  $('#detail').textContent=tools[i][2]
@@ -64,7 +77,7 @@ function clearText(){
 }
 function decode(i,reverse){
  clearText()
- if(reduced.matches)return
+ if(state.reduced)return
  animated=headings[i].slice()
  if(reverse)animated.reverse()
  const start=performance.now()
@@ -92,6 +105,7 @@ function scroll(){
  }
  if(index!==selected){
 
+  if(selected>=0)controls.reset()
   selected=index
   nav.forEach((link,j)=>link.classList.toggle('active',j===0?index>=1&&index<toolsIndex:index===toolsIndex+j-1))
  }
@@ -108,7 +122,7 @@ addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame
 new ResizeObserver(measure).observe(document.querySelector('main'))
 new ResizeObserver(measure).observe(stage)
 document.addEventListener('visibilitychange',()=>{state.hidden=document.hidden;send(state)})
-reduced.addEventListener('change',()=>{state.reduced=reduced.matches;clearText();send(state)})
+reduced.addEventListener('change',()=>setMotion(reduced.matches))
 measure()
 let pointFrame=0,xy
 addEventListener('pointermove',e=>{
@@ -120,7 +134,7 @@ addEventListener('pointermove',e=>{
   if(xy.every(n=>n>=0&&n<=1))send({xy})
  })
 },{passive:true})
-function ready(){stage.classList.add('ready')}
+function ready(){stage.classList.add('ready');$('#controls').hidden=false}
 async function setup(){
  const readPaths=()=>Promise.all(icons.map(async src=>{
   const svg=new DOMParser().parseFromString(await (await fetch(src)).text(),'image/svg+xml')
@@ -130,7 +144,7 @@ async function setup(){
  if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
   let worker
   try{
-   worker=window.portfolioWorker || new Worker('assets/renderer.js?v=5')
+   worker=window.portfolioWorker || new Worker('assets/renderer.js?v=7')
    const offscreen=canvas.transferControlToOffscreen()
    await new Promise((resolve,reject)=>{
     worker.onerror=e=>reject(e.message)
@@ -146,7 +160,7 @@ async function setup(){
    canvas.replaceWith(fresh);canvas=fresh
   }
  }
- const [paths,{start}]=await Promise.all([readPaths(),import('./engine.js?v=5')])
+ const [paths,{start}]=await Promise.all([readPaths(),import('./engine.js?v=7')])
  send=start(canvas,paths,{...state},ready)
 }
 setup().catch(error=>{

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muhammad Ahad Ali | LaunchVoid & personal projects</title>
+<title>Muhammad Ahad Ali | Data science &amp; software</title>
 <meta name="description" content="I’m Ahad. I study data science at Air University in Islamabad and I’m building LaunchVoid. Here’s what I’ve been working on, in and out of class.">
 <meta name="theme-color" content="#080b12">
 <link rel="preload" as="image" href="assets/forms/knot.webp" fetchpriority="high">
@@ -10,29 +10,44 @@
 <script>
 if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker){
  try{
-  window.portfolioWorker=new Worker('assets/renderer.js?v=5')
+  window.portfolioWorker=new Worker('assets/renderer.js?v=7')
   window.portfolioWorker.onerror=()=>{window.portfolioWorker=null}
  }catch{}
 }
 </script>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <header><a href="#home" class="brand"><img src="mark.svg" width="39" height="39" alt="">Ahad Ali</a>
-<nav><a href="#work">Work</a><a href="#tools">Tools</a><a href="#about">About</a></nav>
+<nav><a href="#work" id="index-link">Work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a href="#tools">Tools</a><a href="#about">About</a></nav>
 <a class="pill" href="https://github.com/Sandhu14078">GitHub <svg><use href="#arrow"/></svg></a></header>
+<dialog id="projects" aria-labelledby="index-title">
+<div class="index-head"><h2 id="index-title">Projects</h2><form method="dialog"><button aria-label="Close projects" autofocus>×</button></form></div>
+<div id="entries"></div>
+</dialog>
 <div class="art" aria-hidden="true"><div id="stage">
 <div class="orbit"></div><div class="orbit minor"></div>
 <canvas></canvas><div class="still"></div>
 </div></div>
+<div id="controls" hidden>
+  <div id="turn" tabindex="0" role="slider" aria-label="Rotate glass sculpture" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-describedby="turn-help"></div>
+  <div id="motion">
+    <span id="turn-help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10l3 3 3-3M19 13c0-5-15-5-15 0 0 2 3 3 7 3"/></svg><span>Drag to rotate</span></span>
+    <button id="center" hidden>Reset view</button>
+    <button id="pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M6 4l9 6-9 6Z"/></svg>
+    </button>
+  </div>
+</div>
 <main>
 <section id="home" data-form="knot">
 <div class="copy">
 <small><i></i> Islamabad, Pakistan &nbsp; / &nbsp; <time></time></small>
 <h1>Muhammad<br><em>Ahad Ali</em></h1>
-<p>Hey, I’m Ahad. I study data science at Air University and I’m a founder of <a href="https://launchvoid.com/">LaunchVoid</a>.</p>
-<a class="cta" href="#work">See what I’ve built <svg><use href="#arrow"/></svg></a>
+<p>I study data science at Air University and I’m building <a href="https://launchvoid.com/">LaunchVoid</a>. Here are some of the things I’ve made, on my own and with classmates.</p>
+<div class="hero-links"><a class="cta" href="#work">Explore my work <svg><use href="#arrow"/></svg></a>
+<a href="#drivelens">Try DriveLens <svg><use href="#arrow"/></svg></a></div>
 <div class="socials">
 <a href="https://x.com/SandhuAhad" aria-label="X, @SandhuAhad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5zM3 21l7.6-8.6M13.4 10 20 3"/></svg><span>@SandhuAhad</span></a>
 <a href="https://www.linkedin.com/in/muhammad-ahad-ali-sandhu-a90415325/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.4" d="M7 11v6m0-10v.2M11.5 17v-6m0 2.6C12 10 17 10 17 13.6V17"/></svg><span>LinkedIn</span></a>
@@ -41,12 +56,25 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 </div>
 </section>
 <section id="work" data-form="launch"><article>
-<small>My SaaS project</small><h2>Launch<em>Void</em></h2>
-<p>I’m building LaunchVoid for the bit after you put your product online. How do people find it? Did anyone actually visit? Founders can list their startup, run a search audit and check the traffic themselves.</p>
+<small>Startup discovery</small><h2>Launch<em>Void</em></h2>
+<p>When a founder launches a product, how do they know if anyone found it? I’m building LaunchVoid to help founders list a startup, check how it appears in search and follow the traffic back to its source.</p>
 <b>Startup directory &nbsp; / &nbsp; Launch audits</b>
 <a class="project" href="https://launchvoid.com/">Visit LaunchVoid <svg><use href="#arrow"/></svg></a></article></section>
+<section id="drivelens" data-form="coupe"><article>
+<small>Motor insurance · Group project</small><h2>Drive<em>Lens</em></h2>
+<p>We studied 678,013 French car insurance policies. Pick a score to see how one driver’s claims history changes the estimate.</p>
+<div id="experiment" hidden>
+  <div class="readout"><span>Expected annual loss</span><output id="loss" aria-live="polite">€191.68</output></div>
+  <div id="scores" role="group" aria-label="Choose a bonus–malus score"></div>
+  <div class="caption">Insurance score <span>Original score 62</span></div>
+  <div id="comparison"><button id="reveal" aria-controls="result">Reveal the actual payout</button><span id="result" role="status"></span></div>
+</div>
+<div class="demo-links">
+<a class="project" href="https://sandhu14078.github.io/DriveLens/">Open dashboard <svg><use href="#arrow"/></svg></a>
+<a class="project" href="https://github.com/Sandhu14078/DriveLens">Source code <svg><use href="#arrow"/></svg></a>
+</div></article></section>
 <section id="maze" data-form="maze"><article>
-<small>Intro to AI</small><h2>Hollowlight</h2>
+<small>Search algorithms</small><h2>Hollowlight</h2>
 <p>For my AI project, I made a maze game where the final boss learns which way you usually turn. You can also run four search algorithms on the same maze and see where each one goes.</p>
 <b>Python &nbsp; / &nbsp; Pygame &nbsp; / &nbsp; A*</b>
 <a class="project" href="https://github.com/Sandhu14078/Hollowlight-AI-Maze">See the game on GitHub <svg><use href="#arrow"/></svg></a></article></section>
@@ -81,7 +109,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <b>8086 Assembly &nbsp; / &nbsp; EMU8086</b>
 <a class="project" href="https://github.com/Sandhu14078/8086-ATM-Simulator">Read the assembly code <svg><use href="#arrow"/></svg></a></article></section>
 <section id="blocks" data-form="blocks"><article>
-<small>A game I made in C++</small><h2>Tetris</h2>
+<small>Falling block game</small><h2>Tetris</h2>
 <p>My version uses the arrow keys. Up rotates the piece, Down speeds up the drop. The more rows you clear, the less time you have to figure out where the next piece fits.</p>
 <b>C++ &nbsp; / &nbsp; SFML &nbsp; / &nbsp; CMake</b>
 <a class="project" href="https://github.com/Sandhu14078/Tetris-Game">Get the game code <svg><use href="#arrow"/></svg></a></article></section>
@@ -110,8 +138,8 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <p>Pick one and the glass will change too.</p>
 <div id="icons"></div><p id="detail" aria-live="polite"></p></article></section>
 <section id="about" data-form="wave"><article>
-<small>A bit about me</small><h2>Off <em>campus</em></h2>
-<p>Outside of uni, I’m working on <a href="https://launchvoid.com/">LaunchVoid</a>. I tend to start with one small change and then redo the whole thing. I went from wanting a snake on my GitHub profile to figuring out how to make glass change shape as you scroll.</p>
+<small>A bit about me</small><h2>How this <em>started</em></h2>
+<p>I started with a small idea for my GitHub profile. I wanted a snake to follow my contributions. That led me to experiment with animation, and eventually to the glass sculptures you can turn on this page.</p>
 <div class="socials">
 <a href="https://x.com/SandhuAhad" aria-label="X, @SandhuAhad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5zM3 21l7.6-8.6M13.4 10 20 3"/></svg><span>@SandhuAhad</span></a>
 <a href="https://www.linkedin.com/in/muhammad-ahad-ali-sandhu-a90415325/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.4" d="M7 11v6m0-10v.2M11.5 17v-6m0 2.6C12 10 17 10 17 13.6V17"/></svg><span>LinkedIn</span></a>
@@ -121,4 +149,4 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <a href="#home" class="top">Back to top ↑</a></article></section>
 </main>
 
-<script type="module" src="app.js?v=6"></script></body></html>
+<script type="module" src="app.js?v=7"></script></body></html>

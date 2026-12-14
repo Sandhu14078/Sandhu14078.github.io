@@ -127,6 +127,29 @@ function sculpture(name){
     return max(min(body,port),fin,nozzle,jet)
    })
   },
+  coupe(){
+   // Round the sill, hood and shoulders. Leave the side glazing open so that
+   // the roof pillars and the wheel wells remain visible from either side.
+   const arch=(x,y)=>Math.hypot(Math.abs(x)-1.07,y+.48)
+   stamp(0,0,0,1.87,1,.82,(x,y,z)=>{
+    const a=Math.abs(x),w=Math.abs(z)
+    const upper=.142-.077*(x/1.65)**2-.43*Math.max(0,x-1.39)**2
+    const hull=Math.min(upper-y,y+.545,1.8-a-.68*(y+.27)**2,.707-w-.12*a*a/3)
+    const outer=Math.min(y-.04,.76-y-.14*(x+.16)**2,1.1-1.08*y-x,1.57+x-1.18*y,.65-w-.135*y)
+    const window=Math.min(.631-y-.14*(x+.16)**2,y-.167,.867-1.065*y-x,1.34+x-1.18*y,Math.abs(x+.26)-.062)
+    return Math.max(Math.min(hull,arch(x,y)-.433),Math.min(outer,-window))
+   })
+   for(const x of [-1.07,1.07])for(const side of [-1,1]){
+    ring(x,-.48,.59*side,.254,.11)
+    orb(x,-.48,.59*side,.092)
+   }
+   for(const side of [-1,1]){
+    box(.035,-.46,.697*side,1.06,.10,.135,.05)
+    orb(.45,.219,.69*side,.155,.079,.10)
+    box(1.78,-.17,.39*side,.115,.12,.32,.048)
+    box(-1.77,-.125,.405*side,.115,.105,.34,.045)
+   }
+  },
   maze(){
    const paths=[
     [[-1.5,1],[-1.5,-1.5],[1,-1.5]],[[1.5,-1],[1.5,1.5],[-1,1.5]],
@@ -209,6 +232,17 @@ function sculpture(name){
   }
  }
  models[name]()
+ if(name==='coupe'){
+  // Soften the intersections at the wheel arches and the window pillars
+  // before computing surface normals. Retain the thin A-pillars on phones.
+  const temp=new Float32Array(field.length)
+  for(const stride of [1,N,L]){
+   temp.set(field)
+   for(let i=stride;i<field.length-stride;i++){
+    field[i]=.54*temp[i]+.23*(temp[i-stride]+temp[i+stride])
+   }
+  }
+ }
  return field
 }
 

@@ -11,6 +11,12 @@ GitHub Pages serves the main branch. For local development run `python -m http.s
 
 Three.js 0.187.0, Simple Icons, DM Sans and Instrument Serif are hosted locally. See licenses/ for notices. Brand marks belong to their respective owners.
 
+## Exploring the projects
+
+Open **Work** to jump to a project. Drag the glass horizontally or focus the sculpture and use the arrow keys to rotate it. Press 0 to reset. The pause control stops automatic motion and keeps manual rotation available.
+
+The [DriveLens preview](https://sandhu14078.github.io/#drivelens) uses six precomputed Poisson × Gamma estimates for the [dashboard’s](https://github.com/Sandhu14078/DriveLens) one-year example. In `explore.js`, the only input that changes is the bonus–malus score. The recorded payment is available only at the original score of 62. If the model changes, regenerate these values from the second guided example at scores 50, 62, 70, 90, 100 and 120.
+
 ## Project artwork
 
 Each section in index.html has a data-form name. The page sends the ordered list of names to the renderer. The palette in engine.js and shape functions in volume.js use these names, so the sections can be reordered without changing the morph sequence. The worker caches up to five distance fields. Static renders in assets/forms provide an alternative when WebGL is unavailable.

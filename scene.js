@@ -1,6 +1,6 @@
 import * as T from './assets/three.js?v=2'
 import {fluid} from './fluid.js?v=4'
-import {surfaces} from './volume.js?v=5'
+import {surfaces} from './volume.js?v=7'
 const {sin,cos,PI}=Math
 const head=`
 uniform float clock,blend,zoom,soft,chapter;
@@ -75,7 +75,7 @@ void main(){
  opacity=.35+scatter.z*.25;
 }`
 export function create(canvas,paths,compact,forms){
- const toolIndex=forms.indexOf('tools'),end=forms.length-1
+ const toolIndex=forms.indexOf('tools'),carIndex=forms.indexOf('coupe'),end=forms.length-1
  const shape=(index,tool)=>index===toolIndex?'tool'+tool:forms[index]
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,50),water=fluid()
@@ -107,7 +107,7 @@ export function create(canvas,paths,compact,forms){
   renderer.setSize(Math.round(preferred*scale),Math.round(preferred*scale),false)
  }
  let tool=0,change=-5000,old="tool0",t=0,saved=0
- function draw(f,id,paused,now,dt,tint){
+ function draw(f,id,paused,now,dt,tint,turn=0){
   if(!paused)t+=dt
   if(!paused||!saved)water.step()
   saved=1
@@ -119,7 +119,9 @@ export function create(canvas,paths,compact,forms){
   }else change=-5000
   if(change>=0)p=p*p*(3-2*p)
   const pulse=sin(PI*p)
-  uniforms.progress.value=p;uniforms.clock.value=t;uniforms.chapter.value=f
+  uniforms.progress.value=p;uniforms.clock.value=t
+  // Inserting the car must not recolor all the existing sculptures.
+  uniforms.chapter.value=carIndex<0?f:f-Math.min(1,Math.max(0,f-carIndex))
   uni.tint.set(...tint)
   const softness=m=>m==='knot'||m==='wave'?1:.19
   uniforms.soft.value=(1-p)*softness(a)+p*softness(b)
@@ -129,6 +131,11 @@ export function create(canvas,paths,compact,forms){
   morph(a,b,p)
   particles.visible=pulse>.005
   glass.rotation.set(.17*sin(t*.67)+pulse*.32*sin(3*f),.35*sin(t*.54)+pulse*.79,.13*sin(t*.71)+.28*Math.max(0,1-f)+pulse*.42*cos(f*3))
+  // Drag around the vertical axis. Keep the car at a slight three-quarter angle.
+  const carWeight=(a==='coupe'?1-p:0)+(b==='coupe'?p:0)
+  glass.rotation.x=glass.rotation.x*(1-carWeight)+.20*carWeight
+  glass.rotation.z*=1-carWeight
+  glass.rotation.y=glass.rotation.y*(1-.65*carWeight)-.4*carWeight+turn
   particles.rotation.copy(glass.rotation)
   renderer.render(scene,camera)
  }

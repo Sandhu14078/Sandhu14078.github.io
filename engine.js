@@ -1,5 +1,5 @@
-import {create} from './scene.js?v=5'
-const palette={launch:[.7,.45,1],knot:[.39,.81,1],maze:[.72,.53,1],dispatch:[.19,1,.79],search:[.47,.8,1],
+import {create} from './scene.js?v=7'
+const palette={coupe:[.35,.9,1],launch:[.7,.45,1],knot:[.39,.81,1],maze:[.72,.53,1],dispatch:[.19,1,.79],search:[.47,.8,1],
  glacier:[.44,.94,1],music:[1,.4,.83],network:[.1,.83,.9],atm:[.22,1,.55],
  blocks:[1,.63,.23],board:[.93,.42,.55],browser:[.56,.56,1],snake:[.48,1,.63],
  branch:[1,.49,.25],tools:[1,.52,.77],wave:[.64,.61,1]}
@@ -22,7 +22,7 @@ export function start(canvas,paths,state,ready){
   const tint=colors[i].map((n,k)=>n+(colors[Math.min(i+1,colors.length-1)][k]-n)*p)
   if(state.size!==lastSize){lastSize=state.size;view.layout(lastSize)}
   if(!state.reduced)view.adapt(dt)
-  view.draw(f,state.tool,state.reduced,now,dt*.001,tint)
+  view.draw(f,state.tool,state.reduced,now,dt*.001,tint,state.turn || 0)
   if(initial){ready();initial=false}
   if(!state.reduced)frame=requestAnimationFrame(draw)
  }
