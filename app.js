@@ -1,11 +1,11 @@
 const $=s=>document.querySelector(s)
 const tools=[
- ['cplusplus','C++','I use C++ for data structures and simulations in Grove and Dispatch Route.'],
- ['python','Python','I used Python to compare search strategies in Hollowlight.'],
- ['sfml','SFML','I draw interactive maps and study cards with SFML.'],
- ['git','Git','I use Git to version my projects and publish this site.'],
- ['cmake','CMake','CMake builds the Grove desktop app and bundles its assets.'],
- ['cisco','Cisco','I model retail networks in Cisco Packet Tracer.']]
+ ['cplusplus','C++','In Grove, we wrote the search structures ourselves in C++. The heap behind the results is the same one you see on screen.'],
+ ['python','Python','I used Python for two very different projects here, a maze game and a flood risk model.'],
+ ['sfml','SFML','SFML draws the roads in Dispatch Route and the falling blocks in Tetris.'],
+ ['git','Git','When I changed the way the glass moves on this site, Git let me compare it with the old version.'],
+ ['cmake','CMake','I set up CMake so building Grove also copies the fonts and study cards where the app expects them.'],
+ ['cisco','Cisco','In Packet Tracer, I can watch a packet cross the mall one router at a time.']]
 
 const sections=[...document.querySelectorAll('section')]
 const forms=sections.map(section=>section.dataset.form)
