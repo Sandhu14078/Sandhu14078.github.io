@@ -1,5 +1,5 @@
-import {create} from './scene.js?v=4'
-const palette={knot:[.39,.81,1],maze:[.72,.53,1],dispatch:[.19,1,.79],search:[.47,.8,1],
+import {create} from './scene.js?v=5'
+const palette={launch:[.7,.45,1],knot:[.39,.81,1],maze:[.72,.53,1],dispatch:[.19,1,.79],search:[.47,.8,1],
  glacier:[.44,.94,1],music:[1,.4,.83],network:[.1,.83,.9],atm:[.22,1,.55],
  blocks:[1,.63,.23],board:[.93,.42,.55],browser:[.56,.56,1],snake:[.48,1,.63],
  branch:[1,.49,.25],tools:[1,.52,.77],wave:[.64,.61,1]}

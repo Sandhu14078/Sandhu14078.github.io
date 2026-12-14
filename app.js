@@ -27,7 +27,7 @@ function choose(i){
 }
 tools.forEach(([,title],i)=>{
  const b=document.createElement('button'),icon=new Image()
- icon.alt='';icon.src=icons[i]
+ icon.loading="lazy";icon.alt='';icon.src=icons[i]
  b.append(icon,title)
  b.onclick=()=>choose(i)
  $('#icons').append(b)
@@ -122,7 +122,7 @@ addEventListener('pointermove',e=>{
 },{passive:true})
 function ready(){stage.classList.add('ready')}
 async function setup(){
- const paths=await Promise.all(icons.map(async src=>{
+ const readPaths=()=>Promise.all(icons.map(async src=>{
   const svg=new DOMParser().parseFromString(await (await fetch(src)).text(),'image/svg+xml')
   return Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d'))
  }))
@@ -130,12 +130,12 @@ async function setup(){
  if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
   let worker
   try{
-   worker=new Worker(new URL('./engine.js?v=4',import.meta.url),{type:'module'})
+   worker=window.portfolioWorker || new Worker('assets/renderer.js?v=5')
    const offscreen=canvas.transferControlToOffscreen()
    await new Promise((resolve,reject)=>{
     worker.onerror=e=>reject(e.message)
     worker.onmessage=resolve
-    worker.postMessage({canvas:offscreen,paths,state},[offscreen])
+    worker.postMessage({canvas:offscreen,state},[offscreen])
    })
    send=data=>worker.postMessage(data)
    send(state);ready();return
@@ -146,17 +146,18 @@ async function setup(){
    canvas.replaceWith(fresh);canvas=fresh
   }
  }
- const {start}=await import('./engine.js?v=4')
+ const [paths,{start}]=await Promise.all([readPaths(),import('./engine.js?v=5')])
  send=start(canvas,paths,{...state},ready)
 }
 setup().catch(error=>{
+ stage.classList.add('fallback')
  console.warn('Using static artwork',error)
  const still=stage.querySelector('.still')
  let previous
  send=data=>{
   if(data.xy)return
   const name=forms[Math.round(data.phase)]
-  const src=name==='knot'?'assets/still.png':name==='tools'?icons[data.tool]:'assets/forms/'+name+'.webp'
+  const src=name==='tools'?icons[data.tool]:'assets/forms/'+name+'.webp'
   if(src===previous)return
   previous=src
   still.style.backgroundImage='url("'+src+'")'

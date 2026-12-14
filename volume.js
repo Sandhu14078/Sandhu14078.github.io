@@ -115,6 +115,18 @@ function sculpture(name){
   }
  }
  const models={
+  launch(){
+   // Diagonal rocket with swept fins, open porthole and exhaust.
+   stamp(0,0,0,1.78,1.78,.64,(x,y,z)=>{
+    const u=(x+y)*.707107,v=(x-y)*.707107
+    const body=min(.64-.16*(u-.13)**2-sqrt(v*v+z*z),2.05-u,u+.72)
+    const port=sqrt((u-.64)**2+v*v)-.285
+    const fin=min(-.08-u,1.17+u,abs(v)-.23,1.16-abs(v),.16-abs(z),.31-u-abs(v),abs(v)-.68+(.99+u)*1.65)
+    const nozzle=min(-.83-u,1.04+u,.39-sqrt(v*v+z*z))
+    const jet=min(-1.2-u,2.02+u,.34*(2.02+u)-sqrt(v*v+z*z))
+    return max(min(body,port),fin,nozzle,jet)
+   })
+  },
   maze(){
    const paths=[
     [[-1.5,1],[-1.5,-1.5],[1,-1.5]],[[1.5,-1],[1.5,1.5],[-1,1.5]],

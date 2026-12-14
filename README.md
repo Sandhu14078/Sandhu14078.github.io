@@ -14,3 +14,9 @@ Three.js 0.187.0, Simple Icons, DM Sans and Instrument Serif are hosted locally.
 ## Project artwork
 
 Each section in index.html has a data-form name. The page sends the ordered list of names to the renderer. The palette in engine.js and shape functions in volume.js use these names, so the sections can be reordered without changing the morph sequence. The worker caches up to five distance fields. Static renders in assets/forms provide an alternative when WebGL is unavailable.
+
+## Loading the scene
+
+The homepage preloads the glass preview and starts assets/renderer.js while the document loads. This worker contains the scene modules and tool outlines so it does not depend on the six external icon requests. The main thread uses the unbundled modules if workers are unavailable.
+
+After changing rendering code or tool outlines, run `node build.cjs` with esbuild available and commit the updated worker. LaunchVoid links directly to its public product site.

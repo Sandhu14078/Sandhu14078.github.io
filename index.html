@@ -2,10 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muhammad Ahad Ali — Creative Developer & Data Science Student</title>
-<meta name="description" content="Explore Muhammad Ahad Ali’s interactive simulations, games, and search tools in C++ and Python, built in Islamabad.">
+<title>Muhammad Ahad Ali — LaunchVoid Founder & Data Science Student</title>
+<meta name="description" content="Muhammad Ahad Ali, founder of LaunchVoid and data science student in Islamabad. Explore my SaaS product, simulations, games and search tools.">
 <meta name="theme-color" content="#080b12">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=4">
+<link rel="preload" as="image" href="assets/forms/knot.webp" fetchpriority="high">
+<link rel="preload" as="font" href="assets/dm.woff2" type="font/woff2" crossorigin>
+<script>
+if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker){
+ try{
+  window.portfolioWorker=new Worker('assets/renderer.js?v=5')
+  window.portfolioWorker.onerror=()=>{window.portfolioWorker=null}
+ }catch{}
+}
+</script>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -21,11 +31,21 @@
 <div class="copy">
 <small><i></i> Islamabad, Pakistan &nbsp; / &nbsp; <time></time></small>
 <h1>Muhammad<br><em>Ahad Ali</em></h1>
-<p>I’m a data science student building interactive simulations, games and search tools in C++ and Python.</p>
+<p>I’m a founder of <a href="https://launchvoid.com/">LaunchVoid</a> and a data science student building games, simulations and search tools.</p>
 <a class="cta" href="#work">Explore my work <svg><use href="#arrow"/></svg></a>
+<div class="socials">
+<a href="https://x.com/SandhuAhad" aria-label="X, @SandhuAhad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5zM3 21l7.6-8.6M13.4 10 20 3"/></svg><span>@SandhuAhad</span></a>
+<a href="https://www.linkedin.com/in/muhammad-ahad-ali-sandhu-a90415325/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.4" d="M7 11v6m0-10v.2M11.5 17v-6m0 2.6C12 10 17 10 17 13.6V17"/></svg><span>LinkedIn</span></a>
+<a href="https://leetcode.com/u/H6dMNA6am0/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2 5 12q-2 2 0 4l4 4q3 3 6 0l2-2M9 8q3-3 6 0l2 2M11 14h10"/></svg><span>LeetCode</span></a>
+</div>
 </div>
 </section>
-<section id="work" data-form="maze"><article>
+<section id="work" data-form="launch"><article>
+<small>Founder &nbsp; / &nbsp; SaaS</small><h2>Launch<em>Void</em></h2>
+<p>I built LaunchVoid to help people discover new startups. Founders can list their products, check how easily search engines can find them and track visits after launch.</p>
+<b>Startup discovery &nbsp; / &nbsp; Analytics</b>
+<a class="project" href="https://launchvoid.com/">Visit LaunchVoid <svg><use href="#arrow"/></svg></a></article></section>
+<section id="maze" data-form="maze"><article>
 <small>Game AI</small><h2>Hollowlight</h2>
 <p>Navigate a maze against a boss that learns your turns. Then compare four search algorithms on the same map.</p>
 <b>Python &nbsp; / &nbsp; Pygame &nbsp; / &nbsp; A*</b>
@@ -91,9 +111,14 @@
 <div id="icons"></div><p id="detail" aria-live="polite"></p></article></section>
 <section id="about" data-form="wave"><article>
 <small>About me</small><h2>Behind <br><em>the work</em></h2>
-<p>I’m Muhammad Ahad Ali, a data science student in Islamabad. I like taking systems apart to see how they make decisions, from choosing a route through a maze to ranking search results.</p>
+<p>I’m based in Islamabad. Alongside my studies, I’m building <a href="https://launchvoid.com/">LaunchVoid</a> and exploring how algorithms make decisions, from finding a route to ranking results.</p>
+<div class="socials">
+<a href="https://x.com/SandhuAhad" aria-label="X, @SandhuAhad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5zM3 21l7.6-8.6M13.4 10 20 3"/></svg><span>@SandhuAhad</span></a>
+<a href="https://www.linkedin.com/in/muhammad-ahad-ali-sandhu-a90415325/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path stroke-width="2.4" d="M7 11v6m0-10v.2M11.5 17v-6m0 2.6C12 10 17 10 17 13.6V17"/></svg><span>LinkedIn</span></a>
+<a href="https://leetcode.com/u/H6dMNA6am0/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2 5 12q-2 2 0 4l4 4q3 3 6 0l2-2M9 8q3-3 6 0l2 2M11 14h10"/></svg><span>LeetCode</span></a>
+</div>
 <a class="cta" href="https://github.com/Sandhu14078?tab=repositories">All repositories <svg><use href="#arrow"/></svg></a>
 <a href="#home" class="top">Back to top ↑</a></article></section>
 </main>
 
-<script type="module" src="app.js?v=4"></script></body></html>
+<script type="module" src="app.js?v=5"></script></body></html>

@@ -1,6 +1,6 @@
 import * as T from './assets/three.js?v=2'
 import {fluid} from './fluid.js?v=4'
-import {surfaces} from './volume.js?v=4'
+import {surfaces} from './volume.js?v=5'
 const {sin,cos,PI}=Math
 const head=`
 uniform float clock,blend,zoom,soft,chapter;
