@@ -10,12 +10,12 @@
 <script>
 if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker){
  try{
-  window.portfolioWorker=new Worker('assets/renderer.js?v=7')
+  window.portfolioWorker=new Worker('assets/renderer.js?v=8')
   window.portfolioWorker.onerror=()=>{window.portfolioWorker=null}
  }catch{}
 }
 </script>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=8"><link rel="stylesheet" href="demos/lab.css?v=1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -23,8 +23,20 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <nav><a href="#work" id="index-link">Work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a href="#tools">Tools</a><a href="#about">About</a></nav>
 <a class="pill" href="https://github.com/Sandhu14078">GitHub <svg><use href="#arrow"/></svg></a></header>
 <dialog id="projects" aria-labelledby="index-title">
-<div class="index-head"><h2 id="index-title">Projects</h2><form method="dialog"><button aria-label="Close projects" autofocus>×</button></form></div>
+<div class="index-head"><h2 id="index-title">Try a project</h2><form method="dialog"><button aria-label="Close projects" autofocus>×</button></form></div>
 <div id="entries"></div>
+</dialog>
+<dialog id="lab" aria-labelledby="lab-title">
+  <div class="lab-heading">
+    <img id="lab-icon" width="54" height="54" alt="">
+    <div><span id="lab-kicker"></span><h2 id="lab-title"></h2></div>
+    <button id="lab-close" aria-label="Close demo" title="Close demo">×</button>
+  </div>
+  <div id="lab-body"></div>
+  <div class="lab-foot">
+    <a id="lab-source" target="_blank" rel="noopener"></a>
+    <button id="lab-reset">Reset</button><button id="lab-next"></button>
+  </div>
 </dialog>
 <div class="art" aria-hidden="true"><div id="stage">
 <div class="orbit"></div><div class="orbit minor"></div>
@@ -46,7 +58,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <small><i></i> Islamabad, Pakistan &nbsp; / &nbsp; <time></time></small>
 <h1>Muhammad<br><em>Ahad Ali</em></h1>
 <p>I study data science at Air University and I’m building <a href="https://launchvoid.com/">LaunchVoid</a>. Here are some of the things I’ve made, on my own and with classmates.</p>
-<div class="hero-links"><a class="cta" href="#work">Explore my work <svg><use href="#arrow"/></svg></a>
+<div class="hero-links"><a class="cta" href="#work" aria-haspopup="dialog">Try a project <svg><use href="#arrow"/></svg></a>
 <a href="#drivelens">Try DriveLens <svg><use href="#arrow"/></svg></a></div>
 <div class="socials">
 <a href="https://x.com/SandhuAhad" aria-label="X, @SandhuAhad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l13 18h-5zM3 21l7.6-8.6M13.4 10 20 3"/></svg><span>@SandhuAhad</span></a>
@@ -85,7 +97,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <a class="project" href="https://github.com/Sandhu14078/dispatch-route">See the routing code <svg><use href="#arrow"/></svg></a></article></section>
 <section id="search" data-form="search"><article>
 <small>Our data structures project</small><h2>Grove</h2>
-<p>I didn’t want to make another shopping app for our search project. So we made a study browser. Try typing “binary serch”, then open the live map. You can actually see why one result came up first.</p>
+<p>We built a search engine for study questions. Try “binary serch”, accept the spelling correction and see how the ranking changes.</p>
 <b>C++17 &nbsp; / &nbsp; SFML &nbsp; / &nbsp; Data structures</b>
 <a class="project" href="https://github.com/Sandhu14078/Grove-Study-Browser">Open Grove on GitHub <svg><use href="#arrow"/></svg></a></article></section>
 <section id="glacier" data-form="glacier"><article>
@@ -100,7 +112,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <a class="project" href="https://github.com/Sandhu14078/Smart-Music-Playlist-DS-Engine">See how the playlist works <svg><use href="#arrow"/></svg></a></article></section>
 <section id="network" data-form="network"><article>
 <small>Computer networks</small><h2>Smart<em>Mall</em></h2>
-<p>I set up a shopping mall in Packet Tracer with 12 shops, each on its own network. You can send a packet from one shop to another and follow it through the routers.</p>
+<p>In Packet Tracer, I grouped 12 shops by floor and kept guest Wi-Fi separate. Try sending a packet between two networks to see where it goes.</p>
 <b>Cisco Packet Tracer &nbsp; / &nbsp; OSPF</b>
 <a class="project" href="https://github.com/Sandhu14078/SmartMall-Enterprise-Network">Open the network project <svg><use href="#arrow"/></svg></a></article></section>
 <section id="atm" data-form="atm"><article>
@@ -109,10 +121,10 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <b>8086 Assembly &nbsp; / &nbsp; EMU8086</b>
 <a class="project" href="https://github.com/Sandhu14078/8086-ATM-Simulator">Read the assembly code <svg><use href="#arrow"/></svg></a></article></section>
 <section id="blocks" data-form="blocks"><article>
-<small>Falling block game</small><h2>Tetris</h2>
-<p>My version uses the arrow keys. Up rotates the piece, Down speeds up the drop. The more rows you clear, the less time you have to figure out where the next piece fits.</p>
-<b>C++ &nbsp; / &nbsp; SFML &nbsp; / &nbsp; CMake</b>
-<a class="project" href="https://github.com/Sandhu14078/Tetris-Game">Get the game code <svg><use href="#arrow"/></svg></a></article></section>
+<small>Falling block puzzle</small><h2>Lightfall</h2>
+<p>My Tetris project in C++ was a race against the clock. For Lightfall, I gave myself eight moves instead. Can you clear four rows?</p>
+<b>JavaScript &nbsp; / &nbsp; Original game in C++ and SFML</b>
+<a class="project" href="https://github.com/Sandhu14078/Tetris-Game">See the earlier C++ game <svg><use href="#arrow"/></svg></a></article></section>
 <section id="board" data-form="board"><article>
 <small>Nine boards in one</small><h2>Ultimate <br><em>Tic-tac-toe</em></h2>
 <p>You can win a small board and still hand your opponent the game. The square you pick decides where they play next. That’s what makes this version interesting to code.</p>
@@ -121,6 +133,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <section id="browser" data-form="browser"><article>
 <small>The site you’re on</small><h2>This <em>portfolio</em></h2>
 <p>The first version hid one shape in a cloud of particles and swapped in the next. It looked good, but I could still see the switch. I wanted the glass itself to change shape as I scrolled.</p>
+<div id="mix" hidden><label for="mix-value">Blend the sculptures</label><input id="mix-value" type="range" min="0" max="100" value="0"><div><span>Browser</span><span>Snake</span></div></div>
 <b>JavaScript &nbsp; / &nbsp; Three.js &nbsp; / &nbsp; WebGL</b>
 <a class="project" href="https://github.com/Sandhu14078/Sandhu14078.github.io">See how this site works <svg><use href="#arrow"/></svg></a></article></section>
 <section id="snake" data-form="snake"><article>
@@ -129,7 +142,7 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <b>Python &nbsp; / &nbsp; SVG &nbsp; / &nbsp; GitHub Actions</b>
 <a class="project" href="https://github.com/Sandhu14078/Sandhu14078">See the animation code <svg><use href="#arrow"/></svg></a></article></section>
 <section id="branch" data-form="branch"><article>
-<small>A practice repo</small><h2>GitHub <em>Skills</em></h2>
+<small>Version control</small><h2>GitHub <em>Skills</em></h2>
 <p>This is the repo I used for GitHub’s introductory course. The exercise goes through making a branch, committing a change and opening a pull request.</p>
 <b>Git &nbsp; / &nbsp; GitHub Skills</b>
 <a class="project" href="https://github.com/Sandhu14078/skills-introduction-to-github">Open the exercise <svg><use href="#arrow"/></svg></a></article></section>
@@ -149,4 +162,4 @@ if('transferControlToOffscreen' in HTMLCanvasElement.prototype && window.Worker)
 <a href="#home" class="top">Back to top ↑</a></article></section>
 </main>
 
-<script type="module" src="app.js?v=7"></script></body></html>
+<script type="module" src="app.js?v=8"></script></body></html>

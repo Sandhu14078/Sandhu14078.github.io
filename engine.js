@@ -9,7 +9,7 @@ export function start(canvas,paths,state,ready){
  let last=0,frame=0,phase=state.phase,initial=true,lastSize=0
  function draw(now){
   frame=0
-  if(state.hidden)return
+  if(state.hidden&&!initial)return
   const dt=last?Math.min(125,now-last):16
   last=now
   // Time-based damping follows large jumps without queuing old sections.
@@ -18,7 +18,12 @@ export function start(canvas,paths,state,ready){
   let i=Math.floor(phase),p=phase-i
   p=Math.max(0,Math.min(1,(p-.15)/.70))
   p=p*p*(3-2*p)
-  const f=state.reduced?Math.round(phase):i+p
+  if(state.mix!=null){
+   i=state.forms.indexOf('browser')
+   p=state.mix
+   phase=i+p
+  }
+  const f=state.mix!=null ? i+p : state.reduced?Math.round(phase):i+p
   const tint=colors[i].map((n,k)=>n+(colors[Math.min(i+1,colors.length-1)][k]-n)*p)
   if(state.size!==lastSize){lastSize=state.size;view.layout(lastSize)}
   if(!state.reduced)view.adapt(dt)
